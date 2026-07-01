@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubmitPal — Academic Submission Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F1E35;--navy-mid:#1A2E4A;--navy-light:#243A5A;
+  --slate:#3B5998;--slate-light:#4A6DB5;
+  --bg:#F8F9FC;--card:#FFFFFF;
+  --t1:#0F1E35;--t2:#4A5568;--t3:#8A9BB0;
+  --bd:#E2E8F3;--bds:#C8D4E8;
+  --green:#1A9B72;--green-bg:#E6F5EF;--green-t:#0D7A5A;
+  --amber:#D4850A;--amber-bg:#FDF3E0;--amber-t:#8A5500;
+  --red:#C0392B;--red-bg:#FCE8E6;--red-t:#8B1C13;
+  --blue:#1E5FD4;--blue-bg:#EAF0FB;--blue-t:#1044A3;
+  --r:8px;--rl:12px;
+}
+body{background:var(--bg);color:var(--t1);min-height:100vh;font-family:'IBM Plex Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif}
+button{cursor:pointer;font-family:inherit;font-size:14px}
+input,textarea,select{font-family:inherit;font-size:14px}
+a{color:var(--slate)}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--navy);min-height:100vh;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100}
+.sb-brand{padding:18px 16px;border-bottom:1px solid var(--navy-light);display:flex;align-items:center;gap:10px}
+.sb-logo{width:32px;height:32px;background:var(--slate);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0;font-family:'IBM Plex Sans',sans-serif}
+.sb-brand h1{color:#fff;font-size:16px;font-weight:600;font-family:'IBM Plex Sans',sans-serif}
+.sb-brand p{color:#7A9AC0;font-size:10px;margin-top:1px;text-transform:uppercase;letter-spacing:0.4px}
+.sb-nav{padding:14px 10px;flex:1}
+.nav-lbl{color:#4A6A8A;font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r);color:#98B8D4;font-size:13px;cursor:pointer;transition:all 0.15s;border:none;background:none;width:100%;text-align:left;margin-bottom:1px}
+.nav-item:hover{background:var(--navy-light);color:#fff}
+.nav-item.active{background:var(--slate);color:#fff;font-weight:500}
+.nav-item.done{color:#6AB090}
+.sn{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:'IBM Plex Sans',sans-serif}
+.nav-item.active .sn{background:rgba(255,255,255,0.25)}
+.nav-item.done .sn{background:var(--green);color:#fff}
+.sb-foot{padding:14px 12px;border-top:1px solid var(--navy-light)}
+.proj-box{background:rgba(255,255,255,0.05);border-radius:var(--r);padding:10px 12px}
+.proj-lbl{font-size:10px;color:#4A6A8A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.proj-val{font-size:12px;color:#98B8D4;line-height:1.4}
+
+.main{flex:1;margin-left:240px;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar-title{font-size:14px;font-weight:500}
+.content{padding:28px 32px;max-width:960px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--rl);padding:22px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.card-sub{color:var(--t2);font-size:13px;margin-bottom:16px;line-height:1.5}
+
+/* Step header */
+.step-hdr{margin-bottom:26px}
+.step-eye{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+.step-ttl{font-size:23px;font-weight:600;line-height:1.25;font-family:'IBM Plex Serif',Georgia,serif}
+.step-sub{font-size:14px;color:var(--t2);margin-top:7px;line-height:1.6}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--r);font-size:13px;font-weight:500;border:1px solid var(--bds);background:var(--card);color:var(--t1);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-mid)}
+.btn-slate{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn-slate:hover{background:var(--slate-light)}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,0.15);color:#98B8D4}
+.btn-ghost:hover{background:rgba(255,255,255,0.08);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red-t);border-color:#EAC0BC}
+
+/* Forms */
+.fg{margin-bottom:14px}
+.fr{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.lbl{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px;letter-spacing:0.3px;text-transform:uppercase}
+input[type=text],input[type=email],input[type=number],input[type=password],textarea,select{
+  width:100%;border:1px solid var(--bds);border-radius:var(--r);padding:9px 12px;
+  font-size:14px;color:var(--t1);background:#fff;outline:none;transition:border 0.15s
+}
+input:focus,textarea:focus,select:focus{border-color:var(--slate);box-shadow:0 0 0 3px rgba(59,89,152,0.1)}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+.rg{display:flex;flex-wrap:wrap;gap:7px}
+.ro{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--bds);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--t2);transition:all 0.15s;user-select:none}
+.ro:hover{border-color:var(--slate);color:var(--t1)}
+.ro.sel{border-color:var(--slate);background:var(--blue-bg);color:var(--blue-t);font-weight:500}
+.chkmark{width:16px;height:16px;border:2px solid currentColor;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+
+/* Badges */
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.bv{background:var(--green-bg);color:var(--green-t)}
+.bx{background:var(--blue-bg);color:var(--blue-t)}
+.bi{background:#F0EAF8;color:#4A2870}
+.bm{background:var(--red-bg);color:var(--red-t)}
+.bw{background:var(--amber-bg);color:var(--amber-t)}
+
+/* Status */
+.sts{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:var(--r);margin-bottom:14px;font-size:13px;line-height:1.5}
+.si{background:var(--blue-bg);color:var(--blue-t);border:1px solid #C5D8F8}
+.ss{background:var(--green-bg);color:var(--green-t);border:1px solid #B0DFC9}
+.sw{background:var(--amber-bg);color:var(--amber-t);border:1px solid #F0D080}
+.se{background:var(--red-bg);color:var(--red-t);border:1px solid #F0C0BB}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border-radius:var(--rl);border:1px solid var(--bd)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.tbl th{text-align:left;padding:9px 12px;font-size:10px;font-weight:600;color:var(--t3);letter-spacing:0.5px;text-transform:uppercase;border-bottom:2px solid var(--bd);background:var(--bg);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#FAFBFE}
+.tbl tr.sel-row td{background:var(--blue-bg)}
+
+/* Score bar */
+.sbar{height:5px;background:var(--bd);border-radius:3px;margin-top:4px;overflow:hidden;min-width:50px}
+.sfill{height:100%;border-radius:3px}
+.sh{background:var(--green)}.sm2{background:var(--amber)}.sl{background:var(--red)}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:2px solid var(--bd);margin-bottom:16px}
+.tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;background:none;transition:all 0.15s}
+.tab:hover{color:var(--t1)}
+.tab.active{color:var(--slate);border-bottom-color:var(--slate)}
+
+/* Findings */
+.finding{border-left:3px solid var(--bd);padding:10px 14px;margin-bottom:8px;border-radius:0 var(--r) var(--r) 0;background:var(--bg)}
+.fc{border-color:var(--red)}.fmaj{border-color:var(--amber)}.fmin{border-color:var(--blue)}.fsug{border-color:var(--green)}
+.f-title{font-weight:500;font-size:13px}
+.f-body{font-size:12px;color:var(--t2);margin-top:4px;line-height:1.6}
+
+/* Checklist */
+.cli{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd)}
+.cli:last-child{border-bottom:none}
+.clbox{width:18px;height:18px;border-radius:4px;border:2px solid var(--bds);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;font-size:10px;font-weight:700}
+.clbox.chk{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Spinner */
+.spinner{width:18px;height:18px;border:2px solid var(--bd);border-top-color:var(--slate);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thinking{display:flex;align-items:center;gap:10px;padding:24px;color:var(--t3);font-size:13px;justify-content:center}
+.thinking-sub{text-align:center;font-size:12px;color:var(--t3);padding:4px 0 12px}
+
+/* Layout helpers */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-ttl{font-size:15px;font-weight:600;font-family:'IBM Plex Serif',Georgia,serif}
+.metric{text-align:center;padding:14px 10px}
+.metric-val{font-size:22px;font-weight:600;font-family:'IBM Plex Serif',Georgia,serif}
+.metric-lbl{font-size:10px;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:0.4px}
+
+/* Field row */
+.frow{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--bd)}
+.frow:last-child{border-bottom:none}
+.flbl{font-size:12px;font-weight:500;color:var(--t2)}
+.fval{font-size:13px;color:var(--t1);padding-top:1px}
+.fval.empty{color:var(--t3);font-style:italic}
+
+/* Upload zone */
+.uz{border:2px dashed var(--bds);border-radius:var(--rl);padding:40px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:#fff}
+.uz:hover,.uz.drag{border-color:var(--slate);background:var(--blue-bg)}
+.uz-icon{font-size:36px;margin-bottom:10px}
+.uz p{color:var(--t2);font-size:14px}
+.uz small{color:var(--t3);font-size:12px;display:block;margin-top:4px}
+
+/* Files */
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.file-card{border:1px solid var(--bd);border-radius:var(--r);padding:14px 12px;text-align:center;background:#fff}
+.file-icon{font-size:28px;margin-bottom:8px}
+
+/* Progress */
+.prog-wrap{background:var(--bd);border-radius:3px;height:4px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;background:var(--slate);border-radius:3px;transition:width 0.4s}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:11px 16px;border-radius:var(--r);font-size:13px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.2);transform:translateY(60px);opacity:0;transition:all 0.3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* API row */
+.api-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.api-ok{background:var(--green)}.api-bad{background:var(--red)}.api-unk{background:var(--t3)}
+
+@media(max-width:700px){
+  .sidebar{width:100%;position:relative;min-height:auto}
+  .main{margin-left:0}
+  .fr,.two-col,.three-col{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">SP</div>
+      <div><h1>SubmitPal</h1><p>Submission Assistant</p></div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-lbl">Workflow</div>
+      <button class="nav-item" id="nav-0" onclick="goTo(0)"><span class="sn" id="sn-0">1</span>Create project</button>
+      <button class="nav-item" id="nav-1" onclick="goTo(1)"><span class="sn" id="sn-1">2</span>Upload manuscript</button>
+      <button class="nav-item" id="nav-2" onclick="goTo(2)"><span class="sn" id="sn-2">3</span>Journal preferences</button>
+      <button class="nav-item" id="nav-3" onclick="goTo(3)"><span class="sn" id="sn-3">4</span>Journal finder</button>
+      <button class="nav-item" id="nav-4" onclick="goTo(4)"><span class="sn" id="sn-4">5</span>Manuscript review</button>
+      <button class="nav-item" id="nav-5" onclick="goTo(5)"><span class="sn" id="sn-5">6</span>Statistics check</button>
+      <button class="nav-item" id="nav-6" onclick="goTo(6)"><span class="sn" id="sn-6">7</span>Submission package</button>
+    </div>
+    <div class="sb-foot">
+      <div class="proj-box">
+        <div class="proj-lbl">Current project</div>
+        <div class="proj-val" id="sb-proj">No project yet</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="goTo(7)" style="margin-top:8px;width:100%">⚙ API Settings</button>
+    </div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title" id="ttitle">Dashboard</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="bdg bw" id="tbadge" style="display:none">● In progress</span>
+        <button class="btn btn-sm" id="btn-back" onclick="goTo(Math.max(0,APP.step-1))" style="display:none">← Back</button>
+      </div>
+    </header>
+    <div class="content" id="page"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+const STATE_KEY = 'submitpal_v2';
+let S = {
+  project:{}, manuscript:{}, journalPrefs:{}, weights:{scopeMatch:30,similarArticles:20,impactFit:15,articleFit:10,apcFit:10,countryEvidence:5,citedOverlap:5,practicality:5},
+  recommendations:[], selectedJournal:null, selectedJournalData:null,
+  writingReview:null, statsReview:null, guideForAuthors:null,
+  submissionFiles:[], checklist:{}, apiKeys:{anthropic:''}
+};
+function loadState(){try{const d=localStorage.getItem(STATE_KEY);if(d){const p=JSON.parse(d);S={...S,...p};}}catch(e){}}
+function saveState(){try{localStorage.setItem(STATE_KEY,JSON.stringify(S));}catch(e){}}
+loadState();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════════════════
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}
+function spin(msg){return`<div class="thinking"><span class="spinner"></span>${msg}</div>`;}
+function sts(msg,cls,icon){return`<div class="sts ${cls}">${icon||'ℹ'} ${msg}</div>`;}
+function bdg(t,c){return`<span class="bdg ${c}">${t}</span>`;}
+function sbar(n){const c=n>=70?'sh':n>=50?'sm2':'sl';return`<div style="font-weight:600">${n}%</div><div class="sbar"><div class="sfill ${c}" style="width:${n}%"></div></div>`;}
+function fitBdg(r){const m={'Strong fit':'bv','Good fit':'bx','Possible but risky':'bw','Not recommended':'bm'};return bdg(r,m[r]||'bi');}
+function confBdg(c){return bdg(c,c==='High'?'bv':c==='Medium'?'bx':'bw');}
+function dl(name,content){const b=new Blob([content],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);toast('Downloaded: '+name);}
+function fieldRow(label,val,st){
+  const sc={extracted:'bx',inferred:'bi',missing:'bm',verified:'bv',unavailable:'bw'};
+  const sl={extracted:'Extracted',inferred:'Inferred',missing:'Missing',verified:'Verified',unavailable:'Not found'};
+  const empty=!val||val==='null'||val==='undefined';
+  return`<div class="frow"><div><div class="flbl">${label}</div><span class="bdg ${empty?'bm':sc[st]||'bi'}" style="margin-top:3px">${empty?'Missing':sl[st]||st}</span></div><div class="fval${empty?' empty':''}">${empty?'Not found in manuscript':esc(val)}</div></div>`;
+}
+function trunc(s,n){return s&&s.length>n?s.slice(0,n)+'…':(s||'');}
+function countryCode(c){const m={'iran':'IR','united kingdom':'GB','uk':'GB','england':'GB','usa':'US','united states':'US','germany':'DE','france':'FR','italy':'IT','spain':'ES','netherlands':'NL','china':'CN','japan':'JP','canada':'CA','australia':'AU','brazil':'BR','india':'IN','turkey':'TR','sweden':'SE','switzerland':'CH','belgium':'BE','austria':'AT','poland':'PL','denmark':'DK','norway':'NO','finland':'FI','portugal':'PT','greece':'GR','south korea':'KR','korea':'KR','singapore':'SG','israel':'IL','egypt':'EG','saudi arabia':'SA','pakistan':'PK'};return m[(c||'').toLowerCase().trim()]||(c||'').toUpperCase().slice(0,2);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// API
+// ═══════════════════════════════════════════════════════════════════════════
+async function callClaude(prompt,sys,maxTok){
+  const key=S.apiKeys.anthropic;
+  if(!key)throw new Error('No API key — go to ⚙ API Settings.');
+  const body={model:'claude-sonnet-4-6',max_tokens:maxTok||1500,messages:[{role:'user',content:prompt}]};
+  if(sys)body.system=sys;
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},body:JSON.stringify(body)});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||'Claude API error '+r.status);}
+  const d=await r.json();return d.content[0].text;
+}
+async function claudeJSON(prompt,sys,maxTok){
+  const raw=await callClaude(prompt,sys,maxTok);
+  try{return JSON.parse(raw.replace(/```json|```/g,'').trim());}
+  catch(e){const m=raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);if(m)return JSON.parse(m[0]);throw new Error('Non-JSON from Claude: '+raw.slice(0,200));}
+}
+async function oaFetch(path){const r=await fetch('https://api.openalex.org'+path+'&mailto=submitpal@example.com');if(!r.ok)throw new Error('OpenAlex '+r.status);return r.json();}
+async function doajFetch(issn){try{const r=await fetch(`https://doaj.org/api/search/journals/issn:${issn}`);return r.ok?r.json():null;}catch(e){return null;}}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NAV / ROUTER
+// ═══════════════════════════════════════════════════════════════════════════
+const APP={step:0};
+const TITLES=['Create project','Upload manuscript','Journal preferences','Journal finder','Manuscript review','Statistics check','Submission package','API Settings'];
+const RENDERERS=[p0,p1,p2,p3,p4,p5,p6,p7];
+
+function goTo(s){
+  APP.step=Math.max(0,Math.min(s,7));
+  document.getElementById('ttitle').textContent=TITLES[APP.step];
+  document.getElementById('btn-back').style.display=APP.step>0?'':'none';
+  document.getElementById('tbadge').style.display=S.project.title?'':'none';
+  for(let i=0;i<7;i++){
+    const el=document.getElementById('nav-'+i);
+    const sn=document.getElementById('sn-'+i);
+    if(!el||!sn)continue;
+    el.classList.remove('active','done');
+    if(i===APP.step){el.classList.add('active');sn.textContent=i+1;}
+    else if(i<APP.step){el.classList.add('done');sn.textContent='✓';}
+    else{sn.textContent=i+1;}
+  }
+  if(S.project.title){const sb=document.getElementById('sb-proj');if(sb)sb.textContent=trunc(S.project.title,55);}
+  const pg=document.getElementById('page');
+  pg.innerHTML='';
+  window.scrollTo(0,0);
+  try{RENDERERS[APP.step]();}catch(e){pg.innerHTML=sts('Page error: '+e.message+' — check console.','se','✗');console.error(e);}
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 0 — CREATE PROJECT
+// ═══════════════════════════════════════════════════════════════════════════
+function p0(){
+  const P=S.project;
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr">
+    <div class="step-eye">Step 1 of 7</div>
+    <h2 class="step-ttl">Start a new project</h2>
+    <p class="step-sub">Enter your manuscript details and publication goals. These drive journal matching, scoring, and all generated files.</p>
+  </div>
+  <div class="card">
+    <h2>Manuscript basics</h2>
+    <p class="card-sub">Can be auto-filled from your uploaded manuscript in Step 2.</p>
+    <div class="fg"><label class="lbl">Manuscript title *</label>
+      <input type="text" id="f-title" placeholder="e.g. Prophylactic antibiotics in skull base fractures: a systematic review" value="${esc(P.title||'')}"></div>
+    <div class="fr">
+      <div><label class="lbl">Article type *</label>
+        <select id="f-type"><option value="">Select…</option>
+        ${['Original research','Review','Systematic review','Meta-analysis','Case report','Case series','Short communication','Letter','Technical note','Other'].map(t=>`<option value="${t}"${P.articleType===t?' selected':''}>${t}</option>`).join('')}
+        </select></div>
+      <div><label class="lbl">Field / specialty *</label>
+        <input type="text" id="f-field" placeholder="e.g. Neurosurgery, Trauma Surgery" value="${esc(P.field||'')}"></div>
+    </div>
+    <div class="fr">
+      <div><label class="lbl">Corresponding author country</label>
+        <input type="text" id="f-country" placeholder="e.g. Iran" value="${esc(P.country||'')}"></div>
+      <div><label class="lbl">Institution</label>
+        <input type="text" id="f-inst" placeholder="e.g. Sina Trauma and Surgery Research Center" value="${esc(P.institution||'')}"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Publication goals</h2>
+    <p class="card-sub">Used to weight and rank journals.</p>
+    <div class="fr">
+      <div><label class="lbl">Target impact factor range</label>
+        <input type="text" id="f-if" placeholder="e.g. 3–8" value="${esc(P.targetIF||'')}"></div>
+      <div><label class="lbl">APC budget (USD — enter 0 for free only)</label>
+        <input type="number" id="f-apc" placeholder="e.g. 2500 or 0" value="${P.apcBudget!==undefined&&P.apcBudget!==''?P.apcBudget:''}"></div>
+    </div>
+    <div class="fg"><label class="lbl">Open-access preference</label>
+      <div class="rg" id="rg-oa">
+        ${['Open access only','Subscription/hybrid acceptable','No preference'].map(o=>`<div class="ro${P.oaPref===o?' sel':''}" onclick="selRad('rg-oa','${o}','oaPref',this)">${o}</div>`).join('')}
+      </div></div>
+    <div class="fr">
+      <div><label class="lbl">Speed preference</label>
+        <div class="rg" id="rg-sp">
+          ${['Fastest possible','Balanced','Prestigious'].map(o=>`<div class="ro${P.speedPref===o?' sel':''}" onclick="selRad('rg-sp','${o}','speedPref',this)">${o}</div>`).join('')}
+        </div></div>
+      <div><label class="lbl">Risk preference</label>
+        <div class="rg" id="rg-rk">
+          ${['Safe journal','Moderate','Ambitious'].map(o=>`<div class="ro${P.riskPref===o?' sel':''}" onclick="selRad('rg-rk','${o}','riskPref',this)">${o}</div>`).join('')}
+        </div></div>
+    </div>
+    <div class="fg"><label class="lbl">Must-avoid publishers/journals</label>
+      <input type="text" id="f-avoid" placeholder="e.g. MDPI, Bentham" value="${esc(P.avoidJournals||'')}"></div>
+  </div>
+  <div class="card">
+    <h2>Declarations &amp; eligibility</h2>
+    <p class="card-sub">Used to generate accurate cover letters and declaration statements.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${[['hasEthics','Ethics approval exists'],['hasConsent','Informed consent obtained'],['hasCTR','Clinical trial registration'],['hasFunding','Funding exists'],['hasCOI','Conflicts of interest'],['hasDataAvail','Data availability statement'],['acceptsPreprint','Preprint acceptable']].map(([k,l])=>`
+      <div class="ro${P[k]?' sel':''}" onclick="togBool('${k}',this)" style="cursor:pointer">
+        <span class="chkmark">${P[k]?'✓':''}</span>${l}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:4px">
+    <button class="btn btn-primary" onclick="saveP0()">Save and continue →</button>
+  </div>`;
+}
+function selRad(gid,val,field,el){document.querySelectorAll('#'+gid+' .ro').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');S.project[field]=val;saveState();}
+function togBool(k,el){S.project[k]=!S.project[k];el.classList.toggle('sel',S.project[k]);el.querySelector('.chkmark').textContent=S.project[k]?'✓':'';saveState();}
+function saveP0(){
+  const P=S.project;
+  P.title=document.getElementById('f-title').value.trim();
+  P.articleType=document.getElementById('f-type').value;
+  P.field=document.getElementById('f-field').value.trim();
+  P.country=document.getElementById('f-country').value.trim();
+  P.institution=document.getElementById('f-inst').value.trim();
+  P.targetIF=document.getElementById('f-if').value.trim();
+  const apcRaw=document.getElementById('f-apc').value.trim();
+  P.apcBudget=apcRaw===''?'':parseInt(apcRaw);
+  P.avoidJournals=document.getElementById('f-avoid').value.trim();
+  if(!P.title||!P.articleType){alert('Please enter a title and article type.');return;}
+  S.project=P;saveState();
+  document.getElementById('sb-proj').textContent=trunc(P.title,55);
+  goTo(1);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 1 — UPLOAD MANUSCRIPT
+// ═══════════════════════════════════════════════════════════════════════════
+function p1(){
+  const MS=S.manuscript;
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr">
+    <div class="step-eye">Step 2 of 7</div>
+    <h2 class="step-ttl">Upload your manuscript</h2>
+    <p class="step-sub">Upload DOCX, PDF, or TXT — or paste text. AI extracts title, abstract, keywords, cited journals, and statistical elements.</p>
+  </div>
+  ${MS.done?sts('Manuscript extracted. Review below or re-upload to redo.','ss','✓'):''}
+  <div class="card">
+    <div class="uz" id="uz" onclick="document.getElementById('fi').click()"
+      ondrop="mssDrop(event)" ondragover="event.preventDefault();document.getElementById('uz').classList.add('drag')"
+      ondragleave="document.getElementById('uz').classList.remove('drag')">
+      <div class="uz-icon">📄</div>
+      <p>Drop manuscript here or <strong>click to browse</strong></p>
+      <small>DOCX · PDF · TXT — up to 15 MB</small>
+    </div>
+    <input type="file" id="fi" style="display:none" onchange="mssFile(event)">
+    <div id="file-sts" style="margin-top:10px"></div>
+    <div style="margin-top:14px">
+      <div style="text-align:center;color:var(--t3);font-size:12px;margin:8px 0">— or paste abstract / manuscript text —</div>
+      <textarea id="ms-txt" placeholder="Paste abstract or full manuscript text here…" rows="8">${esc(MS.pasted||'')}</textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+      <button class="btn btn-slate" id="btn-ext" onclick="mssExtract()">Extract &amp; analyse ↗</button>
+    </div>
+    <div id="ext-sts" style="margin-top:10px"></div>
+  </div>
+  ${MS.done?renderMS(MS):''}
+  ${MS.done?`<div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="btn btn-primary" onclick="goTo(2)">Continue →</button></div>`:''}`;
+}
+function renderMS(MS){
+  return`<div class="card">
+    <div class="sec-hdr"><div class="sec-ttl">Extracted data</div><span style="font-size:11px;color:var(--t3)">${new Date(MS.extractedAt||Date.now()).toLocaleString()}</span></div>
+    ${fieldRow('Title',MS.title,MS.title?'extracted':'missing')}
+    ${fieldRow('Abstract',MS.abstract?trunc(MS.abstract,300):null,MS.abstract?'extracted':'missing')}
+    ${fieldRow('Article type',MS.articleType,MS.articleType?'inferred':'missing')}
+    ${fieldRow('Study design',MS.studyDesign,MS.studyDesign?'inferred':'missing')}
+    ${fieldRow('Keywords',MS.keywords,MS.keywords?'extracted':'missing')}
+    ${fieldRow('Main topic',MS.mainTopic,MS.mainTopic?'inferred':'missing')}
+    ${fieldRow('Population',MS.population,MS.population?'extracted':'missing')}
+    ${fieldRow('Intervention',MS.intervention,MS.intervention?'extracted':'missing')}
+    ${fieldRow('Outcomes',MS.outcomes,MS.outcomes?'extracted':'missing')}
+    ${fieldRow('Word count',MS.wordCount?MS.wordCount.toLocaleString()+' words':null,MS.wordCount?'extracted':'missing')}
+    ${fieldRow('References',MS.refCount?MS.refCount+' detected':null,MS.refCount?'extracted':'missing')}
+    ${fieldRow('Cited journals',MS.citedJournals,MS.citedJournals?'extracted':'missing')}
+    ${MS.extractionNotes?`<div style="margin-top:10px;padding:10px;background:var(--amber-bg);border-radius:var(--r);font-size:12px;color:var(--amber-t)">⚠ ${esc(MS.extractionNotes)}</div>`:''}
+  </div>
+  <div class="card" style="padding:16px">
+    <div class="sec-ttl" style="font-size:13px;margin-bottom:10px">Statistical elements detected</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      ${(MS.statsElements||[]).length?MS.statsElements.map(e=>`<span style="padding:3px 10px;background:var(--bg);border:1px solid var(--bds);border-radius:4px;font-size:12px;color:var(--t2)">✓ ${esc(e)}</span>`).join(''):'<span style="color:var(--t3);font-size:13px">None detected</span>'}
+    </div>
+  </div>`;
+}
+
+// File reading
+function mssDrop(e){e.preventDefault();document.getElementById('uz').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)mssProcess(f);}
+function mssFile(e){const f=e.target.files[0];if(f)mssProcess(f);}
+
+async function mssProcess(file){
+  const st=document.getElementById('file-sts');
+  st.innerHTML=spin('Reading '+file.name+'…');
+  try{
+    // detect type by magic bytes
+    const head=await file.slice(0,8).arrayBuffer();
+    const b=new Uint8Array(head);
+    let type='text';
+    if(b[0]===0x25&&b[1]===0x50)type='pdf';          // %PDF
+    else if(b[0]===0x50&&b[1]===0x4B)type='docx';    // PK zip = docx
+    else{const n=file.name.toLowerCase();if(n.endsWith('.pdf'))type='pdf';else if(n.endsWith('.docx')||n.endsWith('.doc'))type='docx';}
+
+    let text='';
+    if(type==='text'){
+      text=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result||'');r.onerror=()=>rej(new Error('Read failed'));r.readAsText(file,'UTF-8');});
+    } else if(type==='docx'){
+      st.innerHTML=spin('Loading DOCX reader…');
+      if(!window.mammoth){
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js')
+          .catch(()=>loadScript('https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js'));
+      }
+      if(!window.mammoth)throw new Error('mammoth.js failed to load');
+      st.innerHTML=spin('Extracting DOCX text…');
+      const ab=await file.arrayBuffer();
+      const result=await window.mammoth.extractRawText({arrayBuffer:ab});
+      text=result.value||'';
+    } else {
+      st.innerHTML=spin('Loading PDF reader…');
+      if(!window.pdfjsLib){
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js')
+          .catch(()=>loadScript('https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'));
+        if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      if(!window.pdfjsLib)throw new Error('PDF.js failed to load');
+      const ab=await file.arrayBuffer();
+      const pdf=await window.pdfjsLib.getDocument({data:ab}).promise;
+      const parts=[];
+      for(let i=1;i<=Math.min(pdf.numPages,50);i++){
+        if(i%10===0)st.innerHTML=spin(`Extracting PDF page ${i}/${pdf.numPages}…`);
+        const page=await pdf.getPage(i);
+        const c=await page.getTextContent();
+        parts.push(c.items.map(x=>x.str||'').join(' '));
+      }
+      text=parts.join('\n\n');
+    }
+    text=text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g,' ').replace(/\s{4,}/g,'\n\n').trim();
+    if(text.length<50){st.innerHTML=sts('Could not extract readable text. Please paste the manuscript text manually.','se','✗');return;}
+    document.getElementById('ms-txt').value=text.slice(0,15000);
+    st.innerHTML=sts(`✓ Extracted ~${text.split(/\s+/).filter(Boolean).length.toLocaleString()} words from <strong>${esc(file.name)}</strong>. Click "Extract &amp; analyse".`,'ss','✓');
+    toast('Loaded: '+file.name);
+  }catch(e){st.innerHTML=sts('Failed: '+e.message+'. Please paste the text manually.','se','✗');}
+}
+
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector(`script[src="${src}"]`)){res();return;}
+    const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Failed: '+src));document.head.appendChild(s);
+  });
+}
+
+async function mssExtract(){
+  const text=document.getElementById('ms-txt').value.trim();
+  if(!text){alert('Please upload or paste manuscript text first.');return;}
+  const btn=document.getElementById('btn-ext');btn.disabled=true;
+  const st=document.getElementById('ext-sts');st.innerHTML=spin('Extracting with Claude AI…');
+  const P=S.project;
+  const prompt=`Extract structured metadata from this academic manuscript. Extract ONLY what is present. Never invent data. Return valid JSON only, no markdown.
+
+TEXT (first 10000 chars):
+${text.slice(0,10000)}
+
+JSON (null for missing):
+{"title":string|null,"abstract":string|null,"articleType":string|null,"studyDesign":string|null,"keywords":string|null,"mainTopic":string|null,"population":string|null,"intervention":string|null,"outcomes":string|null,"wordCount":number|null,"refCount":number|null,"citedJournals":string|null,"statsElements":array,"extractionNotes":string|null}`;
+  let result;
+  try{result=await claudeJSON(prompt,null,1500);}
+  catch(e){
+    if(e.message.includes('API key')||e.message.includes('No API')){
+      st.innerHTML=sts(`API key required. <button class="btn btn-sm btn-slate" onclick="goTo(7)" style="margin-left:8px">Set API key →</button>`,'se','🔑');
+      btn.disabled=false;return;
+    }
+    // local fallback
+    const ws=text.split(/\s+/).filter(Boolean);
+    const ls=text.split('\n').map(l=>l.trim()).filter(Boolean);
+    result={title:P.title||ls[0]?.slice(0,200)||null,abstract:null,articleType:P.articleType||null,studyDesign:null,keywords:null,mainTopic:null,population:null,intervention:null,outcomes:null,wordCount:ws.length,refCount:(text.match(/\[\d+\]/g)||[]).length||null,citedJournals:null,statsElements:detectStats(text),extractionNotes:'Local extraction only — set API key for full AI analysis.'};
+  }
+  if(!result.title&&P.title)result.title=P.title;
+  if(!result.articleType&&P.articleType)result.articleType=P.articleType;
+  result.pasted=text;result.done=true;result.extractedAt=Date.now();
+  S.manuscript=result;saveState();
+  st.innerHTML='';btn.disabled=false;p1();
+}
+
+function detectStats(text){
+  return[
+    [/p[\s-]?value|p\s*[<=]\s*0\.\d/i,'P-values'],
+    [/confidence interval|95%\s*CI/i,'Confidence intervals'],
+    [/odds ratio|\bOR\b\s*[=(]/i,'Odds ratios'],
+    [/risk ratio|relative risk/i,'Risk ratios'],
+    [/hazard ratio|\bHR\b\s*[=(]/i,'Hazard ratios'],
+    [/I[\u00B2²]|heterogeneity/i,'Heterogeneity (I²)'],
+    [/forest plot/i,'Forest plots'],
+    [/subgroup analy/i,'Subgroup analyses'],
+    [/logistic regression|cox regression/i,'Regression models'],
+    [/ANOVA|t-test|chi.square|Mann.Whitney/i,'Statistical tests'],
+    [/sample size|power calculation/i,'Sample size/power'],
+    [/GRADE|certainty of evidence/i,'GRADE assessment'],
+    [/PRISMA/i,'PRISMA methodology'],
+  ].filter(([re])=>re.test(text)).map(([,l])=>l);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 2 — JOURNAL PREFERENCES
+// ═══════════════════════════════════════════════════════════════════════════
+const WLBLS={scopeMatch:'Scope/topic match',similarArticles:'Similar articles published',impactFit:'Impact/ranking fit',articleFit:'Article type fit',apcFit:'APC/budget fit',countryEvidence:'Country-affiliation evidence',citedOverlap:'Cited-journal overlap',practicality:'Submission practicality'};
+function p2(){
+  const W=S.weights;const JP=S.journalPrefs||{};
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Step 3 of 7</div><h2 class="step-ttl">Journal preferences</h2><p class="step-sub">Adjust scoring weights and targeting criteria.</p></div>
+  <div class="card">
+    <h2>Scoring weights</h2><p class="card-sub">Controls how journals are ranked. Drag sliders to adjust.</p>
+    ${Object.entries(W).map(([k,v])=>`<div style="margin-bottom:13px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:13px;color:var(--t2)">${WLBLS[k]}</span><span style="font-weight:600;min-width:32px;text-align:right" id="wl-${k}">${v}%</span></div>
+      <input type="range" min="0" max="50" value="${v}" step="5" oninput="updW('${k}',this.value)" style="width:100%">
+    </div>`).join('')}
+    <div style="font-size:12px;color:var(--t3)">Total: <strong id="w-tot">${Object.values(W).reduce((a,b)=>a+b,0)}%</strong></div>
+  </div>
+  <div class="card"><h2>Additional criteria</h2>
+    <div class="fr">
+      <div><label class="lbl">Preferred publisher(s)</label><input type="text" id="jp-pub" placeholder="e.g. Elsevier, BMJ" value="${esc(JP.publisher||'')}"></div>
+      <div><label class="lbl">Required indexing</label><input type="text" id="jp-idx" placeholder="e.g. PubMed, Scopus" value="${esc(JP.indexing||'')}"></div>
+    </div>
+    <div class="fr">
+      <div><label class="lbl">Target quartile</label><select id="jp-q"><option value="">Any</option>${['Q1 (top 25%)','Q2','Q3','Any quartile'].map(o=>`<option${JP.quartile===o?' selected':''}>${o}</option>`).join('')}</select></div>
+      <div><label class="lbl">Specific journal in mind?</label><input type="text" id="jp-spec" placeholder="e.g. World Neurosurgery" value="${esc(JP.specificJournal||'')}"></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:10px">
+    <button class="btn" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="saveP2()">Search journals →</button>
+  </div>`;
+}
+function updW(k,v){S.weights[k]=parseInt(v);saveState();const l=document.getElementById('wl-'+k);if(l)l.textContent=v+'%';const t=document.getElementById('w-tot');if(t)t.textContent=Object.values(S.weights).reduce((a,b)=>a+b,0)+'%';}
+function saveP2(){S.journalPrefs={publisher:document.getElementById('jp-pub').value,indexing:document.getElementById('jp-idx').value,quartile:document.getElementById('jp-q').value,specificJournal:document.getElementById('jp-spec').value};saveState();goTo(3);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 3 — JOURNAL FINDER
+// ═══════════════════════════════════════════════════════════════════════════
+let j3tab='table';
+function p3(){
+  const R=S.recommendations||[];const P=S.project;const MS=S.manuscript;
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Step 4 of 7</div><h2 class="step-ttl">Journal finder</h2><p class="step-sub">Searches OpenAlex for articles matching your manuscript, checks DOAJ for APC/OA, then AI-scores and ranks results.</p></div>
+  ${sts('APC data from DOAJ · OpenAlex. Fields not found are labelled — never estimated. Impact factors not shown (require Clarivate access).','sw','⚠')}
+  ${R.length===0?`<div class="card" style="text-align:center;padding:48px"><div style="font-size:48px;margin-bottom:14px">🔍</div><h2 style="margin-bottom:8px">Finding matching journals</h2><p style="color:var(--t2);font-size:14px;margin-bottom:20px">Searches OpenAlex for similar published articles then identifies and scores the journals that publish them.</p><button class="btn btn-slate" onclick="j3search()" style="padding:12px 28px">Search now ↗</button></div>`:j3results(R)}
+  <div id="j3area"></div>`;
+  if(R.length===0&&(P.field||MS.mainTopic||P.title))setTimeout(j3search,300);
+}
+function j3results(R){
+  const sel=S.selectedJournal;
+  return`<div class="sec-hdr"><div class="sec-ttl">Recommended journals (${R.length})</div><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="j3search()">↻ Re-run</button>${sel?`<button class="btn btn-primary btn-sm" onclick="goTo(4)">Continue →</button>`:''}</div></div>
+  <div class="tabs"><button class="tab${j3tab==='table'?' active':''}" onclick="j3setTab('table',this)">Table</button><button class="tab${j3tab==='cards'?' active':''}" onclick="j3setTab('cards',this)">Cards</button></div>
+  <div id="j3tab">${j3tab==='table'?j3table(R):j3cards(R)}</div>
+  <div style="margin-top:8px;font-size:11px;color:var(--t3)">Similar articles & country data: OpenAlex · APC: DOAJ · Cited-in-manuscript: from your references.</div>`;
+}
+function j3table(R){
+  const sel=S.selectedJournal;
+  return`<div class="tbl-wrap"><table class="tbl"><thead><tr>
+    <th>#</th><th>Journal</th><th>Scope</th><th>APC</th><th>OA model</th><th>Article fit</th>
+    <th>Similar articles<br><span style="font-weight:400;color:var(--t3);font-size:10px">last 5 yrs · OpenAlex</span></th>
+    <th>From your<br>country<br><span style="font-weight:400;color:var(--t3);font-size:10px">last 3 yrs</span></th>
+    <th>Cited in<br>manuscript</th><th>Fit</th><th></th>
+  </tr></thead><tbody>
+  ${R.map((j,i)=>{
+    const apcH=j.apc===null||j.apc===undefined?bdg('Not found','bw'):j.apc===0?bdg('Free','bv'):`<span style="font-weight:500">$${Number(j.apc).toLocaleString()}</span>`;
+    const sims=j.similarArticles||[];
+    const simH=sims.length===0?bdg('None found','bw'):`<div style="font-weight:600;font-size:14px;margin-bottom:3px">${sims.length}</div>`+sims.slice(0,3).map(a=>{const tt=trunc(a.title||'',60);return`<div style="font-size:11px;line-height:1.3;margin-bottom:2px">${a.doiUrl?`<a href="${a.doiUrl}" target="_blank" style="color:var(--slate)">${tt}</a>`:tt} <span style="color:var(--t3)">(${a.year||'?'})</span></div>`;}).join('');
+    const cntH=j.countryArticles!=null?`<span style="font-weight:600;font-size:14px">${j.countryArticles}</span>`:bdg('?','bw');
+    const citH=j.citedInMs!=null?`<span style="font-weight:600;font-size:14px">${j.citedInMs}</span>`:bdg('—','bw');
+    return`<tr class="${sel===j.name?'sel-row':''}">
+      <td><strong>#${i+1}</strong></td>
+      <td style="min-width:150px"><div style="font-weight:600;font-size:13px">${esc(j.name)}</div><div style="font-size:11px;color:var(--t3)">${esc(j.publisher||'')}</div>${j.officialUrl?`<a href="${j.officialUrl}" target="_blank" style="font-size:11px">official ↗</a>`:''}</td>
+      <td>${sbar(j.scopeScore||0)}</td>
+      <td style="min-width:110px">${apcH}${j.apcSource?`<div style="font-size:10px;color:var(--t3);margin-top:2px">src: ${j.apcSource}</div>`:''}</td>
+      <td>${bdg(j.oaModel||'Unknown',j.oaModel==='Fully open access'?'bv':j.oaModel==='Hybrid'?'bx':j.oaModel==='Subscription'?'bi':'bw')}</td>
+      <td>${bdg(j.articleFit||'?',j.articleFit==='Yes'?'bv':j.articleFit==='No'?'bm':'bw')}</td>
+      <td style="min-width:180px">${simH}</td>
+      <td style="text-align:center">${cntH}</td>
+      <td style="text-align:center">${citH}</td>
+      <td>${fitBdg(j.recommendation||'Possible but risky')}</td>
+      <td><button class="btn btn-sm btn-slate" onclick="j3pick(${i})">Select</button></td>
+    </tr>
+    ${j.fitReasons||j.concerns?`<tr><td colspan="11" style="padding:4px 12px 10px;background:var(--bg)">
+      ${j.fitReasons?`<div style="font-size:12px;color:var(--t2);margin-bottom:2px">✓ ${esc(j.fitReasons)}</div>`:''}
+      ${j.concerns?`<div style="font-size:12px;color:var(--amber-t)">⚠ ${esc(j.concerns)}</div>`:''}
+      ${j.missingData?.length?`<div style="font-size:11px;color:var(--t3);margin-top:2px">Not found: ${j.missingData.join(', ')}</div>`:''}
+    </td></tr>`:''}`;
+  }).join('')}
+  </tbody></table></div>`;
+}
+function j3cards(R){
+  const sel=S.selectedJournal;
+  return R.map((j,i)=>`<div class="card" style="${sel===j.name?'border-color:var(--slate);background:var(--blue-bg)':''}">
+    <div style="display:flex;justify-content:space-between;gap:12px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><strong>#${i+1} ${esc(j.name)}</strong>${fitBdg(j.recommendation||'Possible but risky')}${confBdg(j.confidence||'Low')}</div>
+        <div style="font-size:12px;color:var(--t3);margin-bottom:10px">${esc(j.publisher||'')}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+          <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase">Scope</div><div style="font-weight:600">${j.scopeScore||0}%</div></div>
+          <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase">APC</div><div style="font-weight:600;font-size:13px">${j.apc==null?'Unknown':j.apc===0?'Free':'$'+Number(j.apc).toLocaleString()}</div></div>
+          <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase">Similar</div><div style="font-weight:600">${(j.similarArticles||[]).length}</div></div>
+          <div><div style="font-size:10px;color:var(--t3);text-transform:uppercase">Cited</div><div style="font-weight:600">${j.citedInMs??'?'}</div></div>
+        </div>
+        ${(j.similarArticles||[]).slice(0,3).map(a=>`<div style="font-size:12px;padding:2px 0">${a.doiUrl?`<a href="${a.doiUrl}" target="_blank" style="color:var(--slate)">`:''}${trunc(a.title||'',85)}${a.doiUrl?'</a>':''} <span style="color:var(--t3)">(${a.year||'?'})</span></div>`).join('')}
+        ${j.fitReasons?`<p style="font-size:13px;color:var(--t2);margin-top:8px">✓ ${esc(j.fitReasons)}</p>`:''}
+        ${j.concerns?`<p style="font-size:12px;color:var(--amber-t)">⚠ ${esc(j.concerns)}</p>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+        <button class="btn btn-slate btn-sm" onclick="j3pick(${i})">Select</button>
+        ${j.officialUrl?`<a href="${j.officialUrl}" target="_blank" class="btn btn-sm">Site ↗</a>`:''}
+      </div>
+    </div>
+  </div>`).join('');
+}
+function j3setTab(t,el){j3tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));el.classList.add('active');const c=document.getElementById('j3tab');if(c)c.innerHTML=t==='table'?j3table(S.recommendations):j3cards(S.recommendations);}
+function j3pick(i){const j=S.recommendations[i];if(!j)return;S.selectedJournal=j.name;S.selectedJournalData=j;saveState();toast('Selected: '+j.name);goTo(4);}
+
+async function j3search(){
+  const P=S.project;const MS=S.manuscript;
+  const area=document.getElementById('j3area');if(!area)return;
+  const topic=MS.mainTopic||MS.abstract?.slice(0,250)||MS.title||P.title||'';
+  const kw=MS.keywords||'';
+  const field=P.field||'medicine';
+  const atype=MS.articleType||P.articleType||'';
+  const apcBudget=P.apcBudget!==''&&P.apcBudget!=null?Number(P.apcBudget):null;
+  const freeOnly=apcBudget===0;
+  const userCountry=(P.country||'').trim();
+  const cc=countryCode(userCountry);
+  const citedList=(MS.citedJournals||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+
+  area.innerHTML=`<div class="card"><div>${spin('Searching for articles matching your manuscript…')}</div><div class="thinking-sub" id="j3st">Step 1/5: Querying OpenAlex…</div><div class="prog-wrap"><div class="prog-fill" id="j3pg" style="width:5%"></div></div></div>`;
+  const setSt=(msg,pct)=>{const e=document.getElementById('j3st');const p=document.getElementById('j3pg');if(e)e.textContent=msg;if(p)p.style.width=pct+'%';};
+
+  try{
+    // 1. Search OpenAlex for similar works
+    setSt('Step 1/5: Finding published articles matching your manuscript…',15);
+    const since5=new Date().getFullYear()-5;
+    const q=encodeURIComponent([topic,kw,atype].filter(Boolean).join(' ').slice(0,200));
+    let works=[];
+    try{
+      const [r1,r2]=await Promise.all([
+        oaFetch(`/works?search=${q}&per_page=25&`),
+        oaFetch(`/works?search=${q}&filter=from_publication_year:${since5}&per_page=20&`)
+      ]);
+      const seen=new Set();
+      for(const w of [...(r1.results||[]),...(r2.results||[])]){if(w.id&&!seen.has(w.id)){seen.add(w.id);works.push(w);}}
+    }catch(e){console.warn('OA works search:',e);}
+
+    // 2. Tally journals
+    setSt('Step 2/5: Identifying journals that publish this type of work…',28);
+    const freq={};
+    for(const w of works){const src=w.primary_location?.source;if(!src?.id||src.type!=='journal')continue;if(!freq[src.id]){freq[src.id]={name:src.display_name,count:0,id:src.id,issn:src.issn_l};}freq[src.id].count++;}
+    let topIds=Object.values(freq).sort((a,b)=>b.count-a.count).slice(0,10).map(j=>j.id.replace('https://openalex.org/',''));
+
+    // fallback: direct journal search
+    if(topIds.length<3){
+      setSt('Step 2/5: Fallback — searching journals by field…',28);
+      try{const jr=await oaFetch(`/sources?search=${encodeURIComponent(field+' '+atype)}&filter=type:journal&per_page=8&`);(jr.results||[]).forEach(j=>{const id=j.id?.replace('https://openalex.org/','');if(id&&!topIds.includes(id))topIds.push(id);});}catch(e){}
+    }
+
+    // 3. Fetch journal metadata
+    setSt('Step 3/5: Fetching journal metadata…',42);
+    const meta=[];
+    await Promise.all(topIds.slice(0,8).map(async id=>{
+      try{const d=await oaFetch(`/sources/${id}?`);meta.push({name:d.display_name,oaId:id,issn:d.issn_l,homepage:d.homepage_url,worksCount:d.works_count,isOA:d.is_oa,apcUsd:d.apc_usd||null,simCount:freq['https://openalex.org/'+id]?.count||0});}catch(e){}
+    }));
+
+    // 4. DOAJ APC check
+    setSt('Step 4/5: Checking DOAJ for APC and open access data…',58);
+    const doajMap={};
+    await Promise.all(meta.map(async jm=>{
+      if(!jm.issn)return;
+      try{const d=await doajFetch(jm.issn);const hit=d?.results?.[0];if(hit){const bj=hit.bibjson||{};doajMap[jm.issn]={isOA:true,apc:bj.apc?.has_apc?(bj.apc.max?.[0]?.price??0):0,currency:bj.apc?.max?.[0]?.currency||'USD'};}}catch(e){}
+    }));
+
+    // 5. Per-journal: similar articles + country count
+    setSt('Step 5/5: Fetching similar articles and country-affiliation data…',72);
+    const since3=new Date().getFullYear()-3;
+    const enriched=await Promise.all(meta.map(async jm=>{
+      let simArt=[],cntryCount=null;
+      const sq=encodeURIComponent([topic,kw].filter(Boolean).join(' ').slice(0,120));
+      await Promise.all([
+        (async()=>{try{const d=await oaFetch(`/works?filter=primary_location.source.id:${jm.oaId},from_publication_year:${since5}&search=${sq}&sort=relevance_score:desc&per_page=5&`);simArt=(d.results||[]).map(w=>({title:w.title||w.display_name||'Untitled',year:w.publication_year,doi:w.doi?.replace('https://doi.org/',''),doiUrl:w.doi||null}));}catch(e){}})(),
+        (async()=>{if(!userCountry)return;try{const d=await oaFetch(`/works?filter=primary_location.source.id:${jm.oaId},from_publication_year:${since3},authorships.institutions.country_code:${cc}&per_page=1&`);cntryCount=d.meta?.count??0;}catch(e){}})()
+      ]);
+      const citedInMs=citedList.length?citedList.filter(c=>jm.name.toLowerCase().includes(c.slice(0,14))||c.includes(jm.name.toLowerCase().slice(0,14))).length:null;
+      const doaj=doajMap[jm.issn]||null;
+      const apc=doaj!=null?doaj.apc:(jm.apcUsd??null);
+      return{...jm,doaj,simArt,cntryCount,citedInMs,apc,apcSource:doaj?'DOAJ':(jm.apcUsd!=null?'OpenAlex':null),oaModel:doaj?.isOA?'Fully open access':(jm.isOA?'Fully open access':'Subscription')};
+    }));
+
+    // Claude scoring
+    setSt('Scoring and ranking with Claude AI…',88);
+    let apcInstr='No APC constraint.';
+    if(freeOnly)apcInstr='CRITICAL: User requires $0 APC. ONLY recommend journals confirmed as free (subscription model where authors pay nothing, or APC=0 in DOAJ). DO NOT recommend any journal with APC>0 or hybrid OA. If none qualify, flag this clearly for each journal.';
+    else if(apcBudget!=null)apcInstr=`User APC budget: $${apcBudget}. Exclude journals with confirmed APC above this.`;
+
+    const ctx=enriched.map(jm=>({name:jm.name,oaId:jm.oaId,issn:jm.issn,homepage:jm.homepage,worksCount:jm.worksCount,isOA:jm.isOA,oaModel:jm.oaModel,apc:jm.apc,apcSource:jm.apcSource,doajVerified:!!jm.doaj,similarArticlesLast5yr:jm.simArt.length,countryArticlesLast3yr:jm.cntryCount,citedInManuscript:jm.citedInMs}));
+
+    const prompt=`You are ranking journals for manuscript submission. Use ONLY the provided data. Never invent APC, IF, acceptance rate, or review time.
+
+${apcInstr}
+
+MANUSCRIPT: Title: ${MS.title||P.title} | Type: ${MS.articleType||P.articleType} | Field: ${P.field} | Topic: ${topic.slice(0,300)}
+Keywords: ${kw} | Cited journals: ${MS.citedJournals||'not extracted'}
+Goals: OA=${P.oaPref||'any'} | Speed=${P.speedPref||'any'} | Risk=${P.riskPref||'any'} | Country=${userCountry} | Avoid=${P.avoidJournals||'none'}
+
+REAL DATA (OpenAlex+DOAJ — ground truth):
+${JSON.stringify(ctx,null,2)}
+
+Return JSON array of 5 journals (best first). Each:
+{"name":string,"publisher":string,"issn":string|null,"officialUrl":string|null,"openalexId":string,"scopeScore":0-100,"apc":number|null,"apcSource":string|null,"waiverAvail":boolean|null,"oaModel":string,"articleFit":"Yes"|"No"|"Check guidelines","reviewTime":string|null,"recommendation":"Strong fit"|"Good fit"|"Possible but risky"|"Not recommended","confidence":"High"|"Medium"|"Low","fitReasons":string,"concerns":string|null,"missingData":array}`;
+
+    const recs=await claudeJSON(prompt,null,2000);
+    if(!Array.isArray(recs)||recs.length===0)throw new Error('Claude returned no results.');
+
+    // Merge with enriched real data
+    const final=recs.map(r=>{
+      const m=enriched.find(e=>e.oaId===r.openalexId||e.name.toLowerCase().slice(0,20)===r.name.toLowerCase().slice(0,20));
+      return{...r,openalexId:m?.oaId||r.openalexId,officialUrl:r.officialUrl||m?.homepage||null,
+        similarArticles:m?.simArt||[],countryArticles:m?.cntryCount??null,citedInMs:m?.citedInMs??null,
+        apc:m!=null?m.apc:r.apc,apcSource:m!=null?m.apcSource:r.apcSource,oaModel:m?.oaModel||r.oaModel};
+    });
+    S.recommendations=final;saveState();setSt('Done!',100);setTimeout(p3,300);
+  }catch(e){
+    const isKey=e.message.includes('API key')||e.message.includes('No API');
+    area.innerHTML=sts('Search failed: '+e.message+(isKey?` <button class="btn btn-sm btn-slate" onclick="goTo(7)" style="margin-left:8px">Set key →</button>`:'<button class="btn btn-sm" onclick="j3search()" style="margin-left:8px">Retry</button>'),'se','✗');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 4 — MANUSCRIPT REVIEW
+// ═══════════════════════════════════════════════════════════════════════════
+function p4(){
+  const WR=S.writingReview;const J=S.selectedJournalData||{};const MS=S.manuscript;
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Step 5 of 7</div><h2 class="step-ttl">Manuscript review</h2><p class="step-sub">AI writing, structure, and consistency check. Scientific meaning is never changed without your approval.</p></div>
+  ${J.name?sts(`Checking against <strong>${esc(J.name)}</strong>${J.officialUrl?` · <a href="${J.officialUrl}" target="_blank">official site ↗</a>`:''}`, 'si','📋'):''}
+  ${!WR?`<div class="card" style="text-align:center;padding:48px"><div style="font-size:48px;margin-bottom:14px">📝</div><h2 style="margin-bottom:8px">Review manuscript writing</h2><p style="color:var(--t2);font-size:14px;margin-bottom:20px">Checks title, abstract, structure, consistency, tone, overclaiming, and reporting gaps.</p><button class="btn btn-slate" onclick="p4run()" style="padding:12px 28px">Run writing review ↗</button></div>`:p4findings(WR)}
+  <div id="p4st"></div>
+  ${WR?`<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" onclick="goTo(5)">Continue to statistics check →</button></div>`:''}`;
+}
+function p4findings(WR){
+  if(!WR.findings?.length)return sts('No significant writing issues found.','ss','✓');
+  const c={Critical:0,Major:0,Minor:0,Suggestion:0};WR.findings.forEach(f=>c[f.severity]=(c[f.severity]||0)+1);
+  return`<div class="card" style="padding:16px;margin-bottom:16px"><div class="three-col">
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${c.Critical||0}</div><div class="metric-lbl">Critical</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--amber)">${c.Major||0}</div><div class="metric-lbl">Major</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--blue-t)">${(c.Minor||0)+(c.Suggestion||0)}</div><div class="metric-lbl">Minor/suggestions</div></div>
+  </div></div>
+  ${WR.overallAssessment?sts(WR.overallAssessment,'si','📋'):''}
+  <div class="tabs">
+    <button class="tab active" onclick="p4filt('all',this)">All (${WR.findings.length})</button>
+    <button class="tab" onclick="p4filt('Critical',this)">Critical (${c.Critical||0})</button>
+    <button class="tab" onclick="p4filt('Major',this)">Major (${c.Major||0})</button>
+    <button class="tab" onclick="p4filt('Minor',this)">Minor</button>
+    <button class="tab" onclick="p4filt('Suggestion',this)">Suggestions</button>
+  </div>
+  <div id="p4list">
+    ${WR.findings.map(f=>`<div class="finding f${f.severity==='Critical'?'c':f.severity==='Major'?'maj':f.severity==='Minor'?'min':'sug'}" data-sev="${f.severity}">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <div style="flex:1"><div class="f-title">${esc(f.location)} — ${esc(f.problem)}</div><div class="f-body">${esc(f.suggestion)}</div>${f.changesMeaning?'<div style="font-size:11px;color:var(--amber-t);margin-top:4px;font-weight:500">⚠ May affect scientific meaning — user approval required</div>':''}</div>
+        ${bdg(f.severity,f.severity==='Critical'?'bm':f.severity==='Major'?'bw':f.severity==='Minor'?'bx':'bv')}
+      </div>
+    </div>`).join('')}
+  </div>
+  <button class="btn btn-sm" onclick="p4run()" style="margin-top:12px">↻ Re-run review</button>`;
+}
+function p4filt(sev,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.querySelectorAll('#p4list .finding').forEach(f=>f.style.display=sev==='all'||f.dataset.sev===sev?'':'none');}
+async function p4run(){
+  const MS=S.manuscript;const P=S.project;const J=S.selectedJournalData||{};
+  const st=document.getElementById('p4st');st.innerHTML=spin('Reviewing manuscript with Claude AI…');
+  const text=[MS.abstract,MS.pasted].filter(Boolean).join('\n\n').slice(0,6000);
+  const prompt=`Review this manuscript for writing quality, structure, consistency, and reporting completeness. Never alter scientific conclusions. Return JSON only.
+
+Title: ${MS.title||P.title} | Type: ${MS.articleType||P.articleType} | Journal: ${J.name||'not selected'}
+Text: ${text}
+
+{"overallAssessment":"string","findings":[{"location":"string","problem":"string","severity":"Critical|Major|Minor|Suggestion","suggestion":"string","changesMeaning":boolean}]}
+
+Provide 8-14 findings for a ${MS.articleType||P.articleType||'research'} manuscript.`;
+  try{S.writingReview=await claudeJSON(prompt,null,2000);saveState();}
+  catch(e){if(e.message.includes('API key')||e.message.includes('No API')){st.innerHTML=sts(`API key required. <button class="btn btn-sm btn-slate" onclick="goTo(7)" style="margin-left:8px">Set key →</button>`,'se','🔑');return;}st.innerHTML=sts('Review failed: '+e.message,'se','✗');return;}
+  st.innerHTML='';p4();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 5 — STATISTICS CHECK
+// ═══════════════════════════════════════════════════════════════════════════
+function p5(){
+  const SR=S.statsReview;const MS=S.manuscript;
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Step 6 of 7</div><h2 class="step-ttl">Statistics check</h2><p class="step-sub">Automated review of statistical reporting completeness. Items marked "Expert needed" require human biostatistician review.</p></div>
+  ${sts('Cannot verify calculations or recalculate results. Never invents statistical values.','sw','⚠')}
+  ${!SR?`<div class="card" style="text-align:center;padding:48px"><div style="font-size:48px;margin-bottom:14px">📊</div><h2 style="margin-bottom:8px">Check statistical reporting</h2><p style="color:var(--t2);font-size:14px;margin-bottom:8px">Checks for missing tests, inconsistent denominators, abstract vs results mismatches, EQUATOR gaps.</p><p style="font-size:12px;color:var(--t3);margin-bottom:20px">Detected: ${(MS.statsElements||[]).join(', ')||'none'}</p><button class="btn btn-slate" onclick="p5run()" style="padding:12px 28px">Run check ↗</button></div>`:p5findings(SR)}
+  <div id="p5st"></div>
+  ${SR?`<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" onclick="goTo(6)">Continue to submission package →</button></div>`:''}`;
+}
+function p5findings(SR){
+  const expert=(SR.findings||[]).filter(f=>f.needsStatistician).length;
+  const crit=(SR.findings||[]).filter(f=>f.severity==='Critical').length;
+  const maj=(SR.findings||[]).filter(f=>f.severity==='Major').length;
+  return`<div class="card" style="padding:16px;margin-bottom:16px"><div class="three-col">
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${crit}</div><div class="metric-lbl">Critical</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--amber)">${maj}</div><div class="metric-lbl">Major</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${expert}</div><div class="metric-lbl">Expert needed</div></div>
+  </div></div>
+  ${SR.summary?sts(SR.summary,'si','📊'):''}
+  ${expert>0?sts(`${expert} finding(s) require expert biostatistician review before submission.`,'se','🔴'):''}
+  <div class="card">
+    <div class="sec-hdr"><div class="sec-ttl">Findings</div>${bdg((SR.findings?.length||0)+' issues','bi')}</div>
+    ${(SR.findings||[]).map(f=>`<div class="finding f${f.severity==='Critical'?'c':f.severity==='Major'?'maj':'min'}" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <div style="flex:1"><div class="f-title">${esc(f.location)} — ${esc(f.problem)}</div><div class="f-body">${esc(f.explanation)}</div><div style="margin-top:5px;font-size:12px;color:var(--t2)"><em>Action:</em> ${esc(f.suggestion)}</div></div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">${bdg(f.severity,f.severity==='Critical'?'bm':f.severity==='Major'?'bw':'bx')}${f.needsStatistician?bdg('Expert needed','bm'):''}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  ${SR.missingElements?.length?`<div class="card" style="padding:16px"><div class="sec-ttl" style="font-size:13px;margin-bottom:10px">Missing reporting elements</div><div style="display:flex;flex-wrap:wrap;gap:6px">${SR.missingElements.map(e=>`<span style="padding:3px 10px;background:var(--red-bg);border:1px solid #EAC0BC;border-radius:4px;font-size:12px;color:var(--red-t)">✗ ${esc(e)}</span>`).join('')}</div></div>`:''}
+  <button class="btn btn-sm" onclick="p5run()" style="margin-top:12px">↻ Re-run</button>`;
+}
+async function p5run(){
+  const MS=S.manuscript;const P=S.project;
+  const st=document.getElementById('p5st');st.innerHTML=spin('Reviewing statistics with Claude AI…');
+  const text=[MS.abstract,MS.pasted].filter(Boolean).join('\n\n').slice(0,6000);
+  const prompt=`Review statistical reporting. Do not recalculate. Do not invent data. Return JSON only.
+
+Type: ${MS.articleType||P.articleType} | Stats: ${(MS.statsElements||[]).join(', ')}
+Text: ${text}
+
+{"summary":"string","findings":[{"location":"string","problem":"string","severity":"Critical|Major|Minor","explanation":"string","suggestion":"string","needsStatistician":boolean}],"missingElements":["array"]}
+
+6-12 findings for a ${MS.articleType||P.articleType||'research'} manuscript.`;
+  try{S.statsReview=await claudeJSON(prompt,null,2000);saveState();}
+  catch(e){if(e.message.includes('API key')||e.message.includes('No API')){st.innerHTML=sts(`API key required. <button class="btn btn-sm btn-slate" onclick="goTo(7)" style="margin-left:8px">Set key →</button>`,'se','🔑');return;}st.innerHTML=sts('Check failed: '+e.message,'se','✗');return;}
+  st.innerHTML='';p5();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 6 — SUBMISSION PACKAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function p6(){
+  const J=S.selectedJournalData||{};const P=S.project;const MS=S.manuscript;const files=S.submissionFiles||[];
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Step 7 of 7</div><h2 class="step-ttl">Submission package</h2><p class="step-sub">Generate all required files for <strong>${esc(J.name||'your selected journal')}</strong>.</p></div>
+  ${J.name?sts(`Preparing for: <strong>${esc(J.name)}</strong>${J.officialUrl?` · <a href="${J.officialUrl}" target="_blank">official site ↗</a>`:'`'}`, 'si','📋'):sts('No journal selected. <button class="btn btn-sm" onclick="goTo(3)" style="margin-left:8px">Go to journal finder →</button>','sw','⚠')}
+  <div class="two-col" style="align-items:start">
+    <div>
+      <div class="card">
+        <h2>Guide for Authors</h2><p class="card-sub">Paste the guide text and SubmitPal will parse the exact requirements.</p>
+        <label class="lbl">Paste guide text</label>
+        <textarea id="gfa-txt" placeholder="Paste Guide for Authors text here…" rows="6">${esc(S.guideForAuthors?.raw||'')}</textarea>
+        <button class="btn btn-sm" onclick="p6parseGFA()" style="margin-top:8px">Parse guide</button>
+        <div id="gfa-sts"></div>
+      </div>
+      ${p6checklist(P)}
+    </div>
+    <div>
+      ${files.length===0?`<div class="card" style="text-align:center;padding:36px 20px"><div style="font-size:40px;margin-bottom:12px">📦</div><div style="font-weight:600;font-size:15px;margin-bottom:8px">Build submission package</div><p style="font-size:13px;color:var(--t2);margin-bottom:20px">Generates cover letter, title page template, declarations, author contributions, and submission checklist.</p><button class="btn btn-slate" onclick="p6generate()" style="padding:10px 20px">Generate all files ↗</button></div>`:p6files(files)}
+      <div id="p6st"></div>
+      ${files.find(f=>f.name==='Cover_Letter.txt')?p6clPreview(files):''}
+    </div>
+  </div>`;
+}
+function p6checklist(P){
+  const items=[{id:'c1',l:'Main manuscript',req:true,h:'Formatted per journal'},{id:'c2',l:'Blinded manuscript',req:true,h:'Author info removed'},{id:'c3',l:'Title page',req:true,h:'Names, affiliations, contact'},{id:'c4',l:'Cover letter',req:true,h:'Addressed to editor'},{id:'c5',l:'Figures',req:false,h:'≥300 dpi, TIFF/EPS'},{id:'c6',l:'Tables',req:false,h:'Editable format'},{id:'c7',l:'Supplementary material',req:false,h:'If applicable'},{id:'c8',l:'Ethics statement',req:P.hasEthics||false,h:'If ethics approval obtained'},{id:'c9',l:'Data availability statement',req:P.hasDataAvail||false,h:'Per journal policy'},{id:'c10',l:'Author contributions',req:true,h:'CRediT taxonomy'},{id:'c11',l:'Conflict of interest',req:true,h:'Even if none to declare'},{id:'c12',l:'Funding statement',req:P.hasFunding||false,h:'All funding sources'},{id:'c13',l:'PRISMA checklist',req:true,h:'For systematic reviews'}];
+  const chk=S.checklist||{};
+  return`<div class="card"><div class="sec-hdr" style="margin-bottom:8px"><div class="sec-ttl">Checklist</div>${bdg(items.filter(i=>i.req).length+' required','bx')}</div>
+  ${items.map(it=>`<div class="cli"><div class="clbox${chk[it.id]?' chk':''}" onclick="togChk('${it.id}',this)">${chk[it.id]?'✓':''}</div><div style="flex:1"><div style="font-size:13px">${it.l} ${it.req?'<span style="color:var(--red)">*</span>':'<span style="font-size:11px;color:var(--t3)">(if applicable)</span>'}</div><div style="font-size:11px;color:var(--t3);margin-top:2px">${it.h}</div></div></div>`).join('')}
+  <div style="margin-top:8px;font-size:11px;color:var(--t3)">* Verify against journal's Guide for Authors.</div></div>`;
+}
+function togChk(id,el){const c=S.checklist||{};c[id]=!c[id];S.checklist=c;saveState();el.classList.toggle('chk',c[id]);el.textContent=c[id]?'✓':'';}
+function p6files(files){return`<div class="card"><div class="sec-hdr" style="margin-bottom:12px"><div class="sec-ttl">Generated files</div>${bdg(files.length+' ready','bv')}</div><div class="files-grid">${files.map(f=>`<div class="file-card"><div class="file-icon">📄</div><div style="font-size:12px;font-weight:500;margin-bottom:4px">${esc(f.name)}</div><div style="font-size:11px;color:var(--t3);margin-bottom:10px">${esc(f.type)}</div><button class="btn btn-sm btn-slate" onclick="dl('${esc(f.name)}',decodeURIComponent('${encodeURIComponent(f.content)}'))">Download</button></div>`).join('')}</div><button class="btn btn-sm" onclick="p6generate()" style="margin-top:14px">↻ Regenerate</button></div>`;}
+function p6clPreview(files){const cl=files.find(f=>f.name==='Cover_Letter.txt');if(!cl)return'';return`<div class="card" style="margin-top:0"><div class="sec-hdr" style="margin-bottom:10px"><div class="sec-ttl" style="font-size:14px">Cover letter preview</div><button class="btn btn-sm" onclick="dl('Cover_Letter.txt',decodeURIComponent('${encodeURIComponent(cl.content)}'))">Download</button></div><div style="font-size:12px;color:var(--t2);line-height:1.8;white-space:pre-wrap;max-height:300px;overflow-y:auto;border:1px solid var(--bd);border-radius:var(--r);padding:14px;background:var(--bg)">${esc(cl.content)}</div></div>`;}
+
+async function p6parseGFA(){
+  const text=document.getElementById('gfa-txt').value.trim();
+  if(!text){alert('Paste guide text first.');return;}
+  const st=document.getElementById('gfa-sts');st.innerHTML=spin('Parsing guide…');
+  const prompt=`Parse this Guide for Authors. Return JSON only.
+
+Text: ${text.slice(0,5000)}
+
+{"requiredFiles":array,"wordLimit":string|null,"abstractFormat":string|null,"referenceStyle":string|null,"coverLetterRequired":boolean|null,"blindReview":boolean|null,"declarationsRequired":array,"keyNotes":array}`;
+  try{const r=await claudeJSON(prompt,null,1000);S.guideForAuthors={raw:text,parsed:r};saveState();st.innerHTML=`<div class="card" style="margin-top:10px;padding:12px"><div class="sec-ttl" style="font-size:13px;margin-bottom:8px">Parsed requirements</div>${(r.keyNotes||[]).map(n=>`<div style="font-size:12px;padding:2px 0;border-bottom:1px solid var(--bd)">• ${esc(n)}</div>`).join('')}${r.wordLimit?`<div style="margin-top:6px;font-size:12px"><strong>Word limit:</strong> ${esc(r.wordLimit)}</div>`:''}${r.referenceStyle?`<div style="font-size:12px"><strong>References:</strong> ${esc(r.referenceStyle)}</div>`:''}</div>`;}
+  catch(e){st.innerHTML=sts('Parse failed: '+e.message,'se','✗');}
+}
+
+async function p6generate(){
+  const J=S.selectedJournalData||{};const P=S.project;const MS=S.manuscript;const GFA=S.guideForAuthors;
+  const st=document.getElementById('p6st');st.innerHTML=spin('Generating files with Claude AI…');
+  const prompt=`Write a professional academic cover letter. Use ONLY the provided data. Never invent ethics numbers, funding details, or reviewer names. Plain text only, no markdown.
+
+Journal: ${J.name||'[journal]'} (${J.publisher||''}) | Type: ${MS.articleType||P.articleType}
+Title: ${MS.title||P.title} | Country: ${P.country} | Institution: ${P.institution}
+Ethics: ${P.hasEthics?'Yes (number to be added by author)':'N/A — systematic review'} | Funding: ${P.hasFunding?'Yes (details to be added)':'None'} | COI: ${P.hasCOI?'Declared (details to be added)':'None'}
+Topic: ${MS.mainTopic||''}
+Guide notes: ${GFA?.parsed?.keyNotes?.join('; ')||'not parsed'}
+
+Write a complete cover letter.`;
+  let clText;
+  try{clText=await callClaude(prompt,null,1000);}
+  catch(e){if(e.message.includes('API key')||e.message.includes('No API')){st.innerHTML=sts(`API key required. <button class="btn btn-sm btn-slate" onclick="goTo(7)" style="margin-left:8px">Set key →</button>`,'se','🔑');return;}clText=fallbackCL(J,P,MS);}
+
+  S.submissionFiles=[
+    {name:'Cover_Letter.txt',type:'Cover letter',content:clText},
+    {name:'Title_Page_Template.txt',type:'Title page',content:makeTitlePage(J,P,MS)},
+    {name:'Declarations.txt',type:'Declarations',content:makeDeclarations(J,P,MS)},
+    {name:'Author_Contributions.txt',type:'Author contributions',content:makeContributions()},
+    {name:'Submission_Checklist.txt',type:'Checklist',content:makeChecklist(J,P,MS,GFA)},
+  ];
+  saveState();st.innerHTML='';p6();
+}
+function fallbackCL(J,P,MS){return`Dear Editor,\n\nWe are pleased to submit our manuscript entitled "${MS.title||P.title}" for consideration in ${J.name||'your journal'}.\n\nThis ${MS.articleType||P.articleType||'manuscript'} addresses ${MS.mainTopic||'the research question described in the abstract'}. We believe this work makes a meaningful contribution to ${P.field||'the field'} and will interest the readership of ${J.name||'your journal'}.\n\nThis manuscript has not been published previously and is not under consideration elsewhere. All authors have approved the final manuscript.\n\n${P.hasEthics?'(Insert: ethics committee name and approval reference)':'This is a systematic review and did not require separate ethics approval.'}\n\n${P.hasCOI?'(Insert: conflict of interest details)':'The authors declare no conflicts of interest.'}\n\n${P.hasFunding?'(Insert: funding sources and grant numbers)':'This research received no specific funding.'}\n\nYours sincerely,\n\n(Corresponding author name)\n(Institution)\n(Email)\n(Date)`;}
+function makeTitlePage(J,P,MS){return`TITLE PAGE — ${J.name||'[Selected journal]'}\n\nTITLE:\n${MS.title||P.title}\n\nRUNNING TITLE (max 50 chars):\n[Insert running title]\n\nARTICLE TYPE:\n${MS.articleType||P.articleType}\n\nAUTHORS:\n[First Last, Degree(s)]¹\n[First Last, Degree(s)]¹·²\n\nAFFILIATIONS:\n¹ [Department, Institution, City, Country]\n² [Department, Institution, City, Country]\n\nCORRESPONDING AUTHOR:\nName: [Full name]\nAddress: [Full postal address]\nEmail: [Email]\nORCID: [0000-0000-0000-0000]\n\nSTATISTICS:\nWord count: ${MS.wordCount||'[check]'}\nReferences: ${MS.refCount||'[check]'}\nTables: [X] | Figures: [X] | Supplements: [X]\n\nVerify against ${J.name||'selected journal'} Guide for Authors before submission.`;}
+function makeDeclarations(J,P,MS){return`DECLARATIONS — ${J.name||'[Selected journal]'}\n\nETHICS:\n${P.hasEthics?'This study was approved by [Ethics committee name], reference [XXXX]. Conducted per the Declaration of Helsinki.':'This is a systematic review of published literature and did not require separate ethics committee approval.'}\n\nINFORMED CONSENT:\n${P.hasConsent?'Written informed consent was obtained from all participants.':'Not applicable.'}\n\nCLINICAL TRIAL REGISTRATION:\n${P.hasCTR?'Registered at [Registry], number [XXXX], date [DD/MM/YYYY].':'Not applicable.'}\n\nCONFLICT OF INTEREST:\n${P.hasCOI?'The authors declare the following conflicts of interest: [Complete this section.]':'The authors declare no conflicts of interest.'}\n\nFUNDING:\n${P.hasFunding?'This study was funded by [Funder(s)], grant [XXXX]. Funders had no role in study design, data collection, or the decision to publish.':'This research received no specific grant from any funding agency.'}\n\nDATA AVAILABILITY:\n${P.hasDataAvail?'Data are available from the corresponding author upon reasonable request.':'Not applicable — this is a systematic review of published literature.'}\n\nGenerated by SubmitPal — verify before submission.`;}
+function makeContributions(){return`AUTHOR CONTRIBUTIONS (CRediT taxonomy — https://credit.niso.org)\n\nConceptualization:\nMethodology:\nSoftware:\nValidation:\nFormal analysis:\nInvestigation:\nResources:\nData curation:\nWriting — original draft:\nWriting — review and editing:\nVisualization:\nSupervision:\nProject administration:\nFunding acquisition:\n\nAll authors have read and agreed to the published version of the manuscript.`;}
+function makeChecklist(J,P,MS,GFA){const notes=GFA?.parsed?.keyNotes||[];return`SUBMISSION CHECKLIST\nJournal: ${J.name||'[Selected journal]'}\nManuscript: ${MS.title||P.title}\nDate: ${new Date().toLocaleDateString()}\n\nPRE-SUBMISSION\n☐ All authors approved final version\n☐ Not under consideration elsewhere\n☐ Declarations completed\n☐ Guide for Authors read in full\n\nREQUIRED FILES\n☐ Cover letter\n☐ Title page\n☐ Main manuscript\n☐ Blinded manuscript\n☐ PRISMA flow diagram\n☐ PRISMA 2020 checklist\n☐ Figures (≥300 dpi)\n☐ Tables (editable)\n☐ Supplementary files (if any)\n\nFORMATTING\n☐ Reference style matches journal\n☐ Abstract format/headings match\n☐ Abstract word count within limit\n☐ Main text word count within limit\n☐ All figures/tables cited in text\n☐ Abbreviations defined at first use\n\nSTATISTICS\n☐ All tests named explicitly\n☐ All effect sizes have 95% CI\n☐ Sample sizes consistent throughout\n☐ Abstract values match results\n☐ Statistical software and version stated\n\nDECLARATIONS\n☐ Ethics statement\n☐ Informed consent\n☐ COI statement (all authors)\n☐ Funding statement\n☐ Data availability statement\n☐ Author contributions (CRediT)\n${notes.length?'\nFROM GUIDE FOR AUTHORS\n'+notes.map(n=>`• ${n}`).join('\n'):''}\n\nVerify ALL requirements against the official Guide for Authors for ${J.name||'your journal'} before submission.\nGenerated by SubmitPal.`;}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STEP 7 — API SETTINGS
+// ═══════════════════════════════════════════════════════════════════════════
+function p7(){
+  const keys=S.apiKeys||{};
+  document.getElementById('page').innerHTML=`
+  <div class="step-hdr"><div class="step-eye">Settings</div><h2 class="step-ttl">API settings</h2><p class="step-sub">Your API key is stored only in your browser's localStorage and sent only to api.anthropic.com.</p></div>
+  <div class="card">
+    <h2>Anthropic API key</h2><p class="card-sub">Required for all AI features. Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.</p>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="api-dot ${keys.anthropic?'api-ok':'api-unk'}"></span><span style="font-size:13px;color:var(--t2)">${keys.anthropic?'Key saved':'No key set'}</span></div>
+    <label class="lbl">Anthropic API key</label>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <input type="password" id="k-ant" placeholder="sk-ant-…" value="${keys.anthropic?'••••••••'+keys.anthropic.slice(-4):''}" style="flex:1;font-family:monospace">
+      <button class="btn btn-slate" onclick="p7save()">Test &amp; save</button>
+    </div>
+    <div style="font-size:12px;color:var(--t3)">Stored in localStorage only. Never sent anywhere except api.anthropic.com.</div>
+    <div id="k-sts" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Free data sources</h2><p class="card-sub">No authentication needed — called directly from your browser.</p>
+    ${[['OpenAlex','https://openalex.org','Journal metadata, similar articles, country-affiliation data'],['Crossref','https://crossref.org','DOI metadata, ISSN lookup'],['DOAJ','https://doaj.org','APC amounts, OA status, waiver policies'],['PubMed','https://eutils.ncbi.nlm.nih.gov','Article search (supplementary)']].map(([n,u,d])=>`<div style="display:flex;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:var(--r);margin-bottom:8px;background:var(--bg)"><span class="api-dot api-ok" style="margin-top:4px;flex-shrink:0"></span><div><div style="font-weight:500;font-size:13px">${n} <a href="${u}" target="_blank" style="font-size:11px;font-weight:400">↗</a></div><div style="font-size:12px;color:var(--t3)">${d}</div></div></div>`).join('')}
+  </div>
+  <div class="card">
+    <h2>Privacy</h2>
+    <div style="font-size:13px;color:var(--t2);line-height:1.9">
+      <div>• All project data stored in <strong>your browser's localStorage only</strong> — no server.</div>
+      <div>• Manuscript text sent to <strong>api.anthropic.com</strong> for AI analysis.</div>
+      <div>• Journal queries sent to <strong>OpenAlex, DOAJ</strong> — open academic APIs.</div>
+      <div>• SubmitPal is a static GitHub Pages site — no backend, no database.</div>
+    </div>
+    <button class="btn btn-danger btn-sm" onclick="p7clear()" style="margin-top:14px">Clear all local data</button>
+  </div>`;
+}
+async function p7save(){
+  const raw=document.getElementById('k-ant').value.trim();
+  if(!raw||raw.startsWith('••')){alert('Enter a new API key.');return;}
+  const st=document.getElementById('k-sts');st.innerHTML=spin('Testing key…');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':raw,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:5,messages:[{role:'user',content:'Hi'}]})});
+    if(r.ok||r.status===200){S.apiKeys.anthropic=raw;saveState();st.innerHTML=sts('✓ Key valid and saved.','ss','✓');document.getElementById('k-ant').value='••••••••'+raw.slice(-4);}
+    else{const e=await r.json().catch(()=>({}));st.innerHTML=sts('Key invalid: '+(e.error?.message||r.status),'se','✗');}
+  }catch(e){
+    if(raw.startsWith('sk-ant-')){S.apiKeys.anthropic=raw;saveState();st.innerHTML=sts('Key saved (CORS prevented live test — will be verified on first use).','sw','⚠');document.getElementById('k-ant').value='••••••••'+raw.slice(-4);}
+    else st.innerHTML=sts('Test failed: '+e.message,'se','✗');
+  }
+}
+function p7clear(){if(!confirm('Delete all project data, manuscript text, and API keys from this browser?'))return;localStorage.removeItem(STATE_KEY);S={project:{},manuscript:{},journalPrefs:{},weights:{scopeMatch:30,similarArticles:20,impactFit:15,articleFit:10,apcFit:10,countryEvidence:5,citedOverlap:5,practicality:5},recommendations:[],selectedJournal:null,selectedJournalData:null,writingReview:null,statsReview:null,guideForAuthors:null,submissionFiles:[],checklist:{},apiKeys:{anthropic:''}};toast('All data cleared.');goTo(0);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════════════════════
+goTo(0);
+</script>
+</body>
+</html>
